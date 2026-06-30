@@ -217,4 +217,153 @@ public class Tests
             Directory.Delete(temporaryDirectory, true);
         }
     }
+
+    [TestCase("en", "Hello")]
+    [TestCase("fr", "Bonjour")]
+    public async Task LocalePickTest(string language, string expected)
+    {
+        var temporaryDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        try
+        {
+            Directory.CreateDirectory(temporaryDirectory);
+            var tex = "<< greeting >>";
+            var yaml =
+                """
+                greeting:
+                    en: "Hello"
+                    fr: "Bonjour"
+                """;
+            var texFile = Path.Combine(temporaryDirectory, "tex.tex");
+            var yamlFile = Path.Combine(temporaryDirectory, "yaml.yaml");
+            await File.WriteAllTextAsync(texFile, tex);
+            await File.WriteAllTextAsync(yamlFile, yaml);
+
+            var result = await Templater.Execute(
+                new CommandLineArguments(texFile, yamlFile, ["<<", ">>"], language: language), CancellationToken.None);
+
+            result.Should().Be(expected);
+        }
+        finally
+        {
+            Directory.Delete(temporaryDirectory, true);
+        }
+    }
+
+    [TestCase("en", "non-localised value passes through untouched")]
+    [TestCase(null, "non-localised value passes through untouched")]
+    public async Task LocalePickIgnoresPlainValuesTest(string? language, string expected)
+    {
+        var temporaryDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        try
+        {
+            Directory.CreateDirectory(temporaryDirectory);
+            var tex = "<< note >>";
+            var yaml = "note: \"non-localised value passes through untouched\"";
+            var texFile = Path.Combine(temporaryDirectory, "tex.tex");
+            var yamlFile = Path.Combine(temporaryDirectory, "yaml.yaml");
+            await File.WriteAllTextAsync(texFile, tex);
+            await File.WriteAllTextAsync(yamlFile, yaml);
+
+            var result = await Templater.Execute(
+                new CommandLineArguments(texFile, yamlFile, ["<<", ">>"], language: language), CancellationToken.None);
+
+            result.Should().Be(expected);
+        }
+        finally
+        {
+            Directory.Delete(temporaryDirectory, true);
+        }
+    }
+
+    [TestCase("en", " - 4 years and 2 months")]
+    [TestCase("fr", " - 4 ans et 2 mois")]
+    public async Task DurationBetweenTwoDatesTest(string language, string expected)
+    {
+        var temporaryDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        try
+        {
+            Directory.CreateDirectory(temporaryDirectory);
+            var tex = "<< job | @duration >>";
+            var yaml =
+                """
+                job:
+                    start: "2020-01-15"
+                    end: "2024-03-20"
+                """;
+            var texFile = Path.Combine(temporaryDirectory, "tex.tex");
+            var yamlFile = Path.Combine(temporaryDirectory, "yaml.yaml");
+            await File.WriteAllTextAsync(texFile, tex);
+            await File.WriteAllTextAsync(yamlFile, yaml);
+
+            var result = await Templater.Execute(
+                new CommandLineArguments(texFile, yamlFile, ["<<", ">>"], language: language), CancellationToken.None);
+
+            result.Should().Be(expected);
+        }
+        finally
+        {
+            Directory.Delete(temporaryDirectory, true);
+        }
+    }
+
+    [Test]
+    public async Task DurationSingularAndExactYearTest()
+    {
+        var temporaryDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        try
+        {
+            Directory.CreateDirectory(temporaryDirectory);
+            var tex = "<< job | @duration >>";
+            var yaml =
+                """
+                job:
+                    start: "2020-01-10"
+                    end: "2021-02-10"
+                """;
+            var texFile = Path.Combine(temporaryDirectory, "tex.tex");
+            var yamlFile = Path.Combine(temporaryDirectory, "yaml.yaml");
+            await File.WriteAllTextAsync(texFile, tex);
+            await File.WriteAllTextAsync(yamlFile, yaml);
+
+            var result = await Templater.Execute(
+                new CommandLineArguments(texFile, yamlFile, ["<<", ">>"], language: "en"), CancellationToken.None);
+
+            result.Should().Be(" - 1 year and 1 month");
+        }
+        finally
+        {
+            Directory.Delete(temporaryDirectory, true);
+        }
+    }
+
+    [TestCase("en", " - 7 years and 3 months")]
+    [TestCase("fr", " - 7 ans et 3 mois")]
+    public async Task DurationPassThroughLocalisedStringTest(string language, string expected)
+    {
+        var temporaryDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        try
+        {
+            Directory.CreateDirectory(temporaryDirectory);
+            var tex = "<< tenure | @duration >>";
+            var yaml =
+                """
+                tenure:
+                    en: " - 7 years and 3 months"
+                    fr: " - 7 ans et 3 mois"
+                """;
+            var texFile = Path.Combine(temporaryDirectory, "tex.tex");
+            var yamlFile = Path.Combine(temporaryDirectory, "yaml.yaml");
+            await File.WriteAllTextAsync(texFile, tex);
+            await File.WriteAllTextAsync(yamlFile, yaml);
+
+            var result = await Templater.Execute(
+                new CommandLineArguments(texFile, yamlFile, ["<<", ">>"], language: language), CancellationToken.None);
+
+            result.Should().Be(expected);
+        }
+        finally
+        {
+            Directory.Delete(temporaryDirectory, true);
+        }
+    }
 }
