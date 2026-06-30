@@ -21,6 +21,11 @@ inputs:
       'The delimiter for variable injection'
     required: false
     default: '<< >>'
+  language:
+    description:
+      'The language to select for localised ({ en: ..., fr: ... }) fields. Leave empty to disable locale selection.'
+    required: false
+    default: ''
 runs:
   using: 'docker'
   image: 'Dockerfile'
@@ -29,5 +34,7 @@ runs:
   - ${{ inputs.output }}
   - '-d'
   - ${{ inputs.delimiter }}
+  - '-l'
+  - ${{ inputs.language }}
   - ${{ inputs.template }}
   - ${{ inputs.data }}
