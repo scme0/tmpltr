@@ -1,0 +1,28 @@
+name: Release command
+
+# /release on the "Version Package" PR merges it, then starts publish.yaml to
+# tag and release. The logic is shared by every project: sm-merlot/.github,
+# release-command.yml.
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request:
+    types: [labeled]
+
+permissions:
+  # Starts publish.yaml after the merge.
+  actions: write
+  # Merges the version PR.
+  contents: write
+  issues: write
+  pull-requests: write
+  statuses: write
+
+jobs:
+  release:
+    uses: sm-merlot/.github/.github/workflows/release-command.yml@f9c2ba38c9880088db5aca03d32cf3e31f833c4f # v1.0.0
+    with:
+      dispatch: publish.yaml
+      # No homelab runners outside sm-merlot.
+      runs-on: ubuntu-latest

@@ -4,13 +4,16 @@ on:
   push:
     branches:
     - main
+  # Started by /release (release-command.yml) after it merges the version PR:
+  # that merge is made with GITHUB_TOKEN, whose pushes start no workflows.
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   publish:
-    if: ${{ startsWith(github.event.commits[0].message, 'Version Package') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.commits[0].message, 'Version Package') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
